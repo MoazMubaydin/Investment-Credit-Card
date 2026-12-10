@@ -1,0 +1,75 @@
+<a routerLink="/portfolios" class="back">← Portfolios</a>
+
+@if (state$ | async; as state) {
+  @if (state.error) {
+    <app-error-alert [error]="state.error" />
+  } @else if (state.data; as details) {
+    <div class="page-header">
+      <h1>
+        {{ details.portfolio.portfolioType }} portfolio
+        @if (details.portfolio.isFrozen) { <app-status-badge status="Frozen" /> }
+      </h1>
+      @if (!details.portfolio.isFrozen) {
+        <a class="btn" routerLink="/credit-cards/issue" [queryParams]="{ portfolioId: details.portfolio.id }">Issue card on this portfolio</a>
+      }
+    </div>
+    <p class="muted">{{ details.portfolio.customerName }} · <span class="mono">{{ details.portfolio.id }}</span></p>
+
+    <div class="stats">
+      <div class="stat"><span class="stat__label">Total value</span><span class="stat__value">{{ details.portfolio.totalValue | number: '1.2-2' }}</span></div>
+      <div class="stat"><span class="stat__label">Lien amount</span><span class="stat__value">{{ details.portfolio.lienAmount | number: '1.2-2' }}</span></div>
+      <div class="stat"><span class="stat__label">Available value</span><span class="stat__value">{{ details.portfolio.availableValue | number: '1.2-2' }}</span></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Credit cards</h2>
+        @if (details.creditCards.length === 0) {
+          <p class="muted">No cards issued on this portfolio.</p>
+        } @else {
+          <table class="table">
+            <thead><tr><th>Card</th><th class="num">Limit</th><th>Utilization</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (card of details.creditCards; track card.id) {
+                <tr>
+                  <td><a class="mono" [routerLink]="['/credit-cards', card.id]">{{ card.maskedCardNumber }}</a></td>
+                  <td class="num">{{ card.creditLimit | number: '1.2-2' }}</td>
+                  <td><app-utilization-bar [percentage]="card.utilizedAmount / card.creditLimit * 100" /></td>
+                  <td><app-status-badge [status]="card.status" />@if (card.isAtRisk) { <app-status-badge status="AtRisk" label="At risk" /> }</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+
+        <h2>Liens</h2>
+        @if (details.liens.length === 0) {
+          <p class="muted">No liens.</p>
+        } @else {
+          <table class="table">
+            <thead><tr><th class="num">Amount</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody>
+              @for (lien of details.liens; track lien.id) {
+                <tr>
+                  <td class="num">{{ lien.amount | number: '1.2-2' }}</td>
+                  <td><app-status-badge [status]="lien.status" /></td>
+                  <td>{{ lien.createdAt | date: 'medium' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <div class="card">
+        <app-redeem-form
+          [portfolioId]="details.portfolio.id"
+          [availableValue]="details.portfolio.availableValue"
+          [frozen]="details.portfolio.isFrozen"
+          (redeemed)="refresh()" />
+      </div>
+    </div>
+  } @else {
+    <app-loading-indicator />
+  }
+}

@@ -1,0 +1,16 @@
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.badge--active { background: #e6f4ea; color: #1e6b34; border-color: #b7dfc2; }
+.badge--blocked { background: #fff4e0; color: #8a5300; border-color: #f3d39a; }
+.badge--delinquent { background: #fdecec; color: #a12121; border-color: #f2b8b8; }
+.badge--closed, .badge--released { background: #eef0f3; color: #4a5361; border-color: #d5dae1; }
+.badge--atrisk { background: #fff1e6; color: #9a3412; border-color: #f7c59f; }
+.badge--frozen { background: #e7f0fb; color: #1d4f91; border-color: #b9d0ef; }

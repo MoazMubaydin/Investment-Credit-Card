@@ -1,0 +1,60 @@
+<div class="page-header">
+  <h1>Credit cards</h1>
+  <div class="toolbar">
+    <button type="button" class="btn" (click)="runDelinquencyCheck()" [disabled]="jobRunning">
+      {{ jobRunning ? 'Running…' : 'Run delinquency check' }}
+    </button>
+    <a class="btn btn--primary" routerLink="/credit-cards/issue">Issue credit card</a>
+  </div>
+</div>
+
+<app-error-alert [error]="jobError" />
+@if (jobResult) {
+  <div class="notice">
+    Delinquency check: {{ jobResult.candidateCount }} candidate(s), {{ jobResult.markedDelinquentCount }} marked delinquent,
+    {{ jobResult.failedCount }} failed.
+  </div>
+}
+
+@if (state$ | async; as state) {
+  @if (state.error) {
+    <app-error-alert [error]="state.error" />
+  } @else if (state.data; as cards) {
+    @if (cards.length === 0) {
+      <p class="muted">No credit cards yet. <a routerLink="/credit-cards/issue">Issue one</a>.</p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Card number</th>
+              <th>Portfolio</th>
+              <th class="num">Credit limit</th>
+              <th class="num">Utilized</th>
+              <th class="num">Remaining</th>
+              <th>Utilization</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (card of cards; track card.id) {
+              <tr [class.row--inactive]="card.status === 'Closed'">
+                <td class="mono">{{ card.maskedCardNumber }}</td>
+                <td><a [routerLink]="['/portfolios', card.portfolioId]">{{ card.portfolioType }}</a></td>
+                <td class="num">{{ card.creditLimit | number: '1.2-2' }}</td>
+                <td class="num">{{ card.utilizedAmount | number: '1.2-2' }}</td>
+                <td class="num strong">{{ card.remainingCredit | number: '1.2-2' }}</td>
+                <td><app-utilization-bar [percentage]="card.utilizedAmount / card.creditLimit * 100" /></td>
+                <td><app-status-badge [status]="card.status" />@if (card.isAtRisk) { <app-status-badge status="AtRisk" label="At risk" /> }</td>
+                <td class="actions"><a [routerLink]="['/credit-cards', card.id]">Details →</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  } @else {
+    <app-loading-indicator />
+  }
+}

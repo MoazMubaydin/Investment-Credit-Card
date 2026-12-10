@@ -1,0 +1,54 @@
+<div class="page-header">
+  <h1>Portfolios</h1>
+  <a class="btn btn--primary" routerLink="/credit-cards/issue">Issue credit card</a>
+</div>
+
+@if (state$ | async; as state) {
+  @if (state.loading) {
+    <app-loading-indicator />
+  } @else if (state.error) {
+    <app-error-alert [error]="state.error" />
+  } @else if (state.data; as portfolios) {
+    @if (portfolios.length === 0) {
+      <p class="muted">No portfolios found for this customer.</p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Type</th>
+              <th class="num">Total value</th>
+              <th class="num">Lien amount</th>
+              <th class="num">Available value</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of portfolios; track p.id) {
+              <tr>
+                <td>
+                  <div>{{ p.customerName }}</div>
+                  <div class="muted mono small">{{ p.customerId }}</div>
+                </td>
+                <td>{{ p.portfolioType }}</td>
+                <td class="num">{{ p.totalValue | number: '1.2-2' }}</td>
+                <td class="num">{{ p.lienAmount | number: '1.2-2' }}</td>
+                <td class="num strong">{{ p.availableValue | number: '1.2-2' }}</td>
+                <td>
+                  @if (p.isFrozen) {
+                    <app-status-badge status="Frozen" />
+                  } @else {
+                    <app-status-badge status="Active" />
+                  }
+                </td>
+                <td class="actions"><a [routerLink]="['/portfolios', p.id]">Details →</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}

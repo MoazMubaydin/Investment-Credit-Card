@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+frontend/investment-credit-card-ui/node_modules/
+frontend/investment-credit-card-ui/dist/
+frontend/investment-credit-card-ui/.angular/

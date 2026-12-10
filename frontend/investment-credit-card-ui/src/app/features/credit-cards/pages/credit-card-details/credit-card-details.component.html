@@ -1,0 +1,111 @@
+<a routerLink="/credit-cards" class="back">← Credit cards</a>
+
+@if (state$ | async; as state) {
+  @if (state.error) {
+    <app-error-alert [error]="state.error" />
+  } @else if (state.data; as view) {
+    <div class="page-header">
+      <h1>
+        <span class="mono">{{ view.card.maskedCardNumber }}</span> <app-status-badge [status]="view.card.status" />
+        @if (view.card.isAtRisk) { <app-status-badge status="AtRisk" label="At risk" /> }
+      </h1>
+      @if (view.card.status !== 'Closed') {
+        <button type="button" class="btn btn--danger" (click)="requestClose()" [disabled]="confirmingClose || closing">Close card</button>
+      }
+    </div>
+
+    @if (confirmingClose) {
+      <div class="confirm" role="alertdialog" aria-labelledby="confirm-close-title">
+        <strong id="confirm-close-title">Close this card?</strong>
+        <p>The card will be closed permanently and its lien of {{ view.card.lien.amount | number: '1.2-2' }} released back to the portfolio.</p>
+        <div class="toolbar">
+          <button type="button" class="btn btn--danger" (click)="confirmClose(view.card.id)" [disabled]="closing">
+            {{ closing ? 'Closing…' : 'Yes, close card' }}
+          </button>
+          <button type="button" class="btn" (click)="cancelClose()" [disabled]="closing">Cancel</button>
+        </div>
+      </div>
+    }
+    <app-error-alert [error]="closeError" />
+    @if (closeResult) {
+      <div class="notice notice--success">
+        Card closed; lien released. Portfolio available value is now {{ closeResult.portfolioAvailableValue | number: '1.2-2' }}.
+      </div>
+    }
+    @if (view.card.isAtRisk) {
+      <div class="notice notice--warning">
+        At risk: the credit limit has been fully utilized since {{ view.card.fullyUtilizedAt | date: 'medium' }}.
+        If it stays unpaid for the configured period, the card becomes delinquent and the portfolio is frozen.
+      </div>
+    }
+    @if (view.card.status === 'Delinquent') {
+      <div class="notice notice--danger">This card is delinquent: it stayed fully utilized beyond the threshold. Its portfolio has been frozen and transactions are blocked.</div>
+    }
+
+    <div class="stats">
+      <div class="stat"><span class="stat__label">Credit limit</span><span class="stat__value">{{ view.card.creditLimit | number: '1.2-2' }}</span></div>
+      <div class="stat"><span class="stat__label">Utilized</span><span class="stat__value">{{ view.card.utilizedAmount | number: '1.2-2' }}</span></div>
+      <div class="stat"><span class="stat__label">Remaining</span><span class="stat__value">{{ view.card.remainingCredit | number: '1.2-2' }}</span></div>
+      <div class="stat stat--wide"><span class="stat__label">Utilization</span><app-utilization-bar [percentage]="view.card.utilizedAmount / view.card.creditLimit * 100" /></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Card information</h2>
+        <dl class="details">
+          <dt>Issued</dt><dd>{{ view.card.createdAt | date: 'medium' }}</dd>
+          <dt>Fully utilized since</dt><dd>{{ view.card.fullyUtilizedAt ? (view.card.fullyUtilizedAt | date: 'medium') : '—' }}</dd>
+        </dl>
+
+        <h2>Portfolio</h2>
+        <dl class="details">
+          <dt>Portfolio</dt>
+          <dd><a [routerLink]="['/portfolios', view.card.portfolio.id]">{{ view.card.portfolio.portfolioType }} · {{ view.card.portfolio.customerName }}</a>
+            @if (view.card.portfolio.isFrozen) { <app-status-badge status="Frozen" /> }
+          </dd>
+          <dt>Total value</dt><dd>{{ view.card.portfolio.totalValue | number: '1.2-2' }}</dd>
+          <dt>Available value</dt><dd>{{ view.card.portfolio.availableValue | number: '1.2-2' }}</dd>
+        </dl>
+
+        <h2>Lien</h2>
+        <dl class="details">
+          <dt>Amount</dt><dd>{{ view.card.lien.amount | number: '1.2-2' }}</dd>
+          <dt>Status</dt><dd><app-status-badge [status]="view.card.lien.status" /></dd>
+          <dt>Created</dt><dd>{{ view.card.lien.createdAt | date: 'medium' }}</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        @if (view.card.status !== 'Closed') {
+          <app-card-amount-form [cardId]="view.card.id"
+            [hint]="'Remaining credit: ' + (view.card.remainingCredit | number: '1.2-2')"
+            (completed)="refresh()" />
+        } @else {
+          <p class="muted">This card is closed.</p>
+        }
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Usage history</h2>
+      @if (view.history.length === 0) {
+        <p class="muted">No transactions yet.</p>
+      } @else {
+        <table class="table">
+          <thead><tr><th>Date</th><th class="num">Amount</th><th class="num">Utilized after</th></tr></thead>
+          <tbody>
+            @for (t of view.history; track t.id) {
+              <tr>
+                <td>{{ t.createdAt | date: 'medium' }}</td>
+                <td class="num">{{ t.amount | number: '1.2-2' }}</td>
+                <td class="num">{{ t.utilizedAmountAfter | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  } @else {
+    <app-loading-indicator />
+  }
+}

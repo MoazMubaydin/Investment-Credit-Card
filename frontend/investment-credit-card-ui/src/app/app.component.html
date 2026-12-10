@@ -1,0 +1,26 @@
+<header class="topbar">
+  <div class="topbar__inner">
+    <a routerLink="/" class="brand">Investment<span>Card</span></a>
+    <nav class="nav">
+      <a routerLink="/portfolios" routerLinkActive="active">Portfolios</a>
+      <a routerLink="/credit-cards" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Credit cards</a>
+      <a routerLink="/credit-cards/issue" routerLinkActive="active">Issue card</a>
+    </nav>
+    <label class="customer-select">
+      <span>Customer</span>
+      <select [formControl]="customerControl">
+        <option [ngValue]="null">All customers</option>
+        @for (c of customers; track c.id) {
+          <option [ngValue]="c.id">{{ c.name }}</option>
+        }
+      </select>
+    </label>
+  </div>
+</header>
+
+<main class="container">
+  @if (customersError) {
+    <div class="notice notice--danger">{{ customersError.message }}</div>
+  }
+  <router-outlet />
+</main>

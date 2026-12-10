@@ -1,0 +1,40 @@
+<a routerLink="/credit-cards" class="back">← Credit cards</a>
+<h1>Issue credit card</h1>
+<p class="muted">Choose a portfolio and a lien amount. The system creates the lien, issues the card and sets its credit limit to the lien amount.</p>
+
+<app-error-alert [error]="loadError" />
+
+<div class="card narrow">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form" novalidate>
+    <label class="field">
+      <span>Portfolio</span>
+      <select formControlName="portfolioId" [attr.aria-busy]="loadingPortfolios">
+        <option [ngValue]="null" disabled>{{ loadingPortfolios ? 'Loading portfolios…' : 'Select a portfolio' }}</option>
+        @for (p of portfolios; track p.id) {
+          <option [ngValue]="p.id" [disabled]="p.isFrozen">
+            {{ p.customerName }} · {{ p.portfolioType }} · available {{ p.availableValue | number: '1.2-2' }}{{ p.isFrozen ? ' (frozen)' : '' }}
+          </option>
+        }
+      </select>
+      <app-field-error [control]="form.controls.portfolioId" label="Portfolio" />
+    </label>
+
+    @if (selectedPortfolio; as p) {
+      <p class="muted small">
+        Total {{ p.totalValue | number: '1.2-2' }} ·
+        liened {{ p.lienAmount | number: '1.2-2' }} · <strong>available {{ p.availableValue | number: '1.2-2' }}</strong>
+      </p>
+    }
+
+    <label class="field">
+      <span>Lien amount</span>
+      <input type="number" formControlName="lienAmount" min="0.01" step="0.01" placeholder="0.00" />
+      <app-field-error [control]="form.controls.lienAmount" label="Lien amount" />
+    </label>
+
+    <button type="submit" class="btn btn--primary" [disabled]="submitting || loadingPortfolios">
+      {{ submitting ? 'Issuing…' : 'Issue card' }}
+    </button>
+    <app-error-alert [error]="submitError" />
+  </form>
+</div>

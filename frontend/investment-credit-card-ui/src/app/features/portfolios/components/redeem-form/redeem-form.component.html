@@ -1,0 +1,21 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="form" novalidate>
+  <h3>Redeem</h3>
+  <p class="muted small">
+    Only the non-liened value can be redeemed. Available: <strong>{{ availableValue | number: '1.2-2' }}</strong>
+    @if (frozen) { — <strong>portfolio is frozen</strong> }
+  </p>
+  <label class="field">
+    <span>Amount</span>
+    <input type="number" formControlName="amount" min="0.01" step="0.01" placeholder="0.00" />
+    <app-field-error [control]="form.controls.amount" label="Amount" />
+  </label>
+  <button type="submit" class="btn btn--primary" [disabled]="submitting">
+    {{ submitting ? 'Redeeming…' : 'Redeem' }}
+  </button>
+  <app-error-alert [error]="error" />
+  @if (success) {
+    <div class="notice notice--success">
+      Redeemed {{ success.redeemedAmount | number: '1.2-2' }}. New total value {{ success.totalValue | number: '1.2-2' }}.
+    </div>
+  }
+</form>
